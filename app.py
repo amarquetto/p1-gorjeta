@@ -2,13 +2,15 @@ from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-def classificar_pagador(percentual):
-    if percentual < 5:
-        return ("Mão de Vaca", "danger", "🤏")
-    elif percentual <= 15:
-        return ("Legal", "warning", "👍")
+def classconsumo(consumo):
+    if consumo < 8:
+        return "Beberrão"
+    elif consumo <= 15:
+        return "Padrão"
+    elif consumo <= 18:
+        return "Economico"
     else:
-        return ("Generoso", "success", "🤩")
+        return "Super Economico"
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -17,29 +19,28 @@ def index():
 
     if request.method == "POST":
         try:
-            conta = float(request.form["conta"].replace(",", "."))
-            pessoas = int(request.form["pessoas"])
-            percentual = float(request.form["percentual"].replace(",", "."))
+            preco_litro = float(request.form["preco_litro"].replace(",", "."))
+            distancia = float(request.form["distancia"].replace(",", "."))
+            consumo = float(request.form["consumo"].replace(",", "."))
 
-            if conta <= 0 or pessoas <= 0 or percentual < 0:
+            if preco_litro <= 0 or distancia <= 0 or consumo <= 0:
                 erro = "Por favor, insira valores válidos e positivos."
-            else:
-                gorjeta = conta * (percentual / 100)
-                total_com_gorjeta = conta + gorjeta
-                por_pessoa = total_com_gorjeta / pessoas
-                classificacao, badge, emoji = classificar_pagador(percentual)
 
-                resultado = {
-                    "conta": f"{conta:.2f}",
-                    "percentual": f"{percentual:.1f}",
-                    "gorjeta": f"{gorjeta:.2f}",
-                    "total": f"{total_com_gorjeta:.2f}",
-                    "pessoas": pessoas,
-                    "por_pessoa": f"{por_pessoa:.2f}",
-                    "classificacao": classificacao,
-                    "badge": badge,
-                    "emoji": emoji,
-                }
+            else:
+                classificacao = classconsumo(consumo)
+                litros_necessarios = ( distancia / consumo ) 
+                custo_total = ((distancia / consumo) * preco_litro)
+                custo_km = (((distancia / consumo) * preco_litro) / distancia)
+                
+            
+            resultado =  {  
+            
+            "litros_necessarios": f"{litros_necessarios:.2f}",
+            "custo_total": f"{custo_total:.2f}",
+            "custo_km": f"{custo_km:.2f}",
+            "classificacao": classificacao
+            }
+
         except (ValueError, ZeroDivisionError):
             erro = "Entrada inválida. Verifique os campos e tente novamente."
 
